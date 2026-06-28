@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>تسوية النقد اليومية</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="app-header">
+      <div>
+        <p class="eyebrow">سائق توصيل مستقل</p>
+        <h1>تسوية النقد اليومية</h1>
+      </div>
+      <div class="header-mark" aria-hidden="true">د.أ</div>
+    </header>
+
+    <main class="app-shell">
+      <section class="toolbar" aria-label="فلترة اليوم والإجراءات">
+        <label class="field compact">
+          <span>اليوم</span>
+          <input id="dateFilter" type="date" />
+        </label>
+        <div class="toolbar-actions">
+          <button id="addBtn" class="primary-btn" type="button">➕ إضافة حركة</button>
+          <button id="demoBtn" class="ghost-btn" type="button">🧪 حركة تجريبية</button>
+        </div>
+      </section>
+
+      <section class="summary-grid" aria-label="ملخص اليوم">
+        <article class="metric">
+          <span>تحصيلات العملاء</span>
+          <strong id="totalCollections">0.000 د.أ</strong>
+        </article>
+        <article class="metric">
+          <span>مصاريف التوصيل</span>
+          <strong id="totalExpenses">0.000 د.أ</strong>
+        </article>
+        <article class="metric">
+          <span>مسلم للشركة</span>
+          <strong id="totalDelivered">0.000 د.أ</strong>
+        </article>
+        <article class="metric">
+          <span>مرتجعات للعملاء</span>
+          <strong id="totalRefunds">0.000 د.أ</strong>
+        </article>
+        <article class="metric featured">
+          <span>الرصيد النقدي المتوقع</span>
+          <strong id="expectedBalance">0.000 د.أ</strong>
+        </article>
+        <article class="metric featured">
+          <span>الفرق</span>
+          <strong id="differenceValue" class="positive">0.000 د.أ</strong>
+        </article>
+      </section>
+
+      <section class="closing-panel" aria-label="إغلاق اليوم">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">إغلاق يومي</p>
+            <h2>النقد الفعلي والملاحظات</h2>
+          </div>
+          <div class="status-row">
+            <span id="reportDate" class="status-pill">—</span>
+            <span id="closeStatus" class="status-pill">غير مغلق</span>
+          </div>
+        </div>
+        <div class="closing-grid">
+          <label class="field">
+            <span>النقد الفعلي في اليد</span>
+            <input id="actualCash" type="number" min="0" step="0.001" inputmode="decimal" placeholder="0.000" />
+          </label>
+          <label class="field wide">
+            <span>ملاحظات الإغلاق</span>
+            <textarea id="closingNotes" rows="2" placeholder="مثال: تم تسليم المبلغ للفرع الرئيسي"></textarea>
+          </label>
+          <button id="closeDayBtn" class="primary-btn close-btn" type="button">✅ إغلاق اليوم</button>
+        </div>
+      </section>
+
+      <section class="actions-strip" aria-label="تصدير وطباعة">
+        <button id="exportBtn" class="secondary-btn" type="button">⬇️ تصدير CSV</button>
+        <button id="printBtn" class="secondary-btn" type="button">🖨️ طباعة التقرير</button>
+        <button id="clearBtn" class="danger-btn" type="button">🗑️ مسح كل البيانات</button>
+      </section>
+
+      <section class="transactions-panel" aria-label="حركات اليوم">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">سجل اليوم</p>
+            <h2>الحركات</h2>
+          </div>
+          <span id="transactionCount" class="status-pill">0 حركة</span>
+        </div>
+        <div id="emptyState" class="empty-state">
+          لا توجد حركات لهذا اليوم. أضف حركة جديدة أو استخدم زر الحركة التجريبية.
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>الوقت</th>
+                <th>العميل</th>
+                <th>الفاتورة</th>
+                <th>النوع</th>
+                <th>المبلغ</th>
+                <th>الدفع</th>
+                <th>ملاحظات</th>
+                <th>إيصال</th>
+                <th>إجراءات</th>
+              </tr>
+            </thead>
+            <tbody id="transactionsBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <dialog id="transactionDialog" aria-labelledby="dialogTitle">
+      <form id="transactionForm" method="dialog">
+        <div class="dialog-head">
+          <h2 id="dialogTitle">إضافة حركة</h2>
+          <button class="icon-btn" id="cancelDialogBtn" type="button" aria-label="إغلاق">×</button>
+        </div>
+        <input id="transactionId" type="hidden" />
+        <div class="form-grid">
+          <label class="field">
+            <span>التاريخ والوقت</span>
+            <input id="transactionDateTime" type="datetime-local" required />
+          </label>
+          <label class="field">
+            <span>اسم العميل</span>
+            <input id="customerName" type="text" placeholder="اسم العميل" />
+          </label>
+          <label class="field">
+            <span>رقم الطلب / الفاتورة</span>
+            <input id="invoiceNumber" type="text" placeholder="INV-1001" />
+          </label>
+          <label class="field">
+            <span>نوع الحركة</span>
+            <select id="transactionType" required>
+              <option value="collection">تحصيل من عميل</option>
+              <option value="expense">مصروف توصيل</option>
+              <option value="delivered">مبلغ مسلم للشركة</option>
+              <option value="refund">مرتجع للعميل</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>المبلغ بالدينار الأردني</span>
+            <input id="amount" type="number" min="0.001" step="0.001" inputmode="decimal" placeholder="0.000" required />
+          </label>
+          <label class="field">
+            <span>طريقة الدفع</span>
+            <select id="paymentMethod" required>
+              <option value="cash">نقدي</option>
+              <option value="cliq">CliQ</option>
+              <option value="bank">تحويل بنكي</option>
+              <option value="card">بطاقة</option>
+            </select>
+          </label>
+          <label class="field wide">
+            <span>ملاحظات</span>
+            <textarea id="notes" rows="3" placeholder="أي تفاصيل مهمة"></textarea>
+          </label>
+          <label class="field wide">
+            <span>صورة الإيصال اختياري</span>
+            <input id="receiptImage" type="file" accept="image/*" />
+            <small id="receiptHint">سيتم ضغط الصورة وحفظها محليا داخل المتصفح.</small>
+          </label>
+        </div>
+        <div class="dialog-actions">
+          <button id="saveTransactionBtn" class="primary-btn" type="submit">حفظ الحركة</button>
+          <button class="ghost-btn" id="cancelFormBtn" type="button">إلغاء</button>
+        </div>
+      </form>
+    </dialog>
+
+    <template id="receiptTemplate">
+      <a class="receipt-link" target="_blank" rel="noreferrer">عرض</a>
+    </template>
+
+    <script src="app.js"></script>
+  </body>
+</html>
